@@ -109,27 +109,34 @@ router.post("/checkout", verifyToken, verifyCustomer, async (req, res) => {
     });
 
     // --- 5) Create the Stripe Checkout session ---
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      customer_email: req.user.email,
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: "usd",
-            unit_amount: Math.round(total * 100), // Stripe uses cents
-            product_data: {
-              name: equipment.name,
-              images: equipment.image?.startsWith("https") ? [equipment.image] : [],
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer_email: req.user.email,
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: Math.round(total * 100), // Stripe uses cents
+              product_data: {
+                name: equipment.name,
+                images: equipment.image?.startsWith("https") ? [equipment.image] : [],
+              },
             },
           },
-        },
-      ],
-      // We store the booking id so we can find the booking after payment
-      metadata: { bookingId: String(booking.insertedId) },
-      success_url: `${process.env.CLIENT_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.CLIENT_URL}/payment/cancel`,
-    });
+        ],
+        // We store the booking id so we can find the booking after payment
+        metadata: { bookingId: String(booking.insertedId) },
+        success_url: `${process.env.CLIENT_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${process.env.CLIENT_URL}/payment/cancel`,
+      });
+    } catch (stripeError) {
+      // Stripe failed, so remove the unpaid booking we just created (no junk data)
+      await db.collection("bookings").deleteOne({ _id: booking.insertedId });
+      throw stripeError;
+    }
 
     res.send({ url: session.url, bookingId: booking.insertedId });
   } catch (error) {
