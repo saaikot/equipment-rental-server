@@ -43,6 +43,11 @@ app.use("/equipment", require("./routes/equipment.routes"));
 // Home page reviews and customer favorites
 app.use("/reviews", require("./routes/reviews.routes"));
 app.use("/favorites", require("./routes/favorites.routes"));
+// Booking checkout and payment confirmation
+app.use("/bookings", require("./routes/bookings.routes"));
+app.use("/payments", require("./routes/payments.routes"));
+
+
 // 404 handler for any route that does not exist
 app.use((req, res) => {
   res.status(404).send({ message: "Route not found" });
