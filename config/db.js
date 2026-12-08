@@ -30,7 +30,7 @@ async function connectDB() {
   // (this prevents duplicate payments if the success page is refreshed)
   await db.collection("payments").createIndex({ sessionId: 1 }, { unique: true });
 
-  console.log("MongoDB connected");
+  console.log("MongoDB connected to database:", db.databaseName);
   return db;
 }
 

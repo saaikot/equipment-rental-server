@@ -57,6 +57,11 @@ async function seed() {
   await db.collection("equipment").deleteMany({ ownerEmail: "owner@test.com" });
   await db.collection("reviews").deleteMany({});
 
+    console.log("Seeding database:", db.databaseName); // shows which database we are writing to
+
+  await db.collection("equipment").deleteMany({ ownerEmail: "owner@test.com" });
+  await db.collection("reviews").deleteMany({});
+
   await db.collection("equipment").insertMany(equipment);
   await db.collection("reviews").insertMany(reviews);
 
