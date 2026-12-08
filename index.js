@@ -46,6 +46,10 @@ app.use("/favorites", require("./routes/favorites.routes"));
 // Booking checkout and payment confirmation
 app.use("/bookings", require("./routes/bookings.routes"));
 app.use("/payments", require("./routes/payments.routes"));
+// Profile, admin management and dashboard analytics
+app.use("/users", require("./routes/users.routes"));
+app.use("/admin", require("./routes/admin.routes"));
+app.use("/analytics", require("./routes/analytics.routes"));
 
 
 // 404 handler for any route that does not exist
