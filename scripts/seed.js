@@ -5,7 +5,8 @@ require("dotenv").config({ override: true });
 const { MongoClient } = require("mongodb");
 
 // Photo by keyword. "lock" keeps the same photo every time the page reloads.
-const photo = (keywords, lock) => `https://loremflickr.com/800/600/${keywords}?lock=${lock}`;
+
+const photo = (keywords, lock) => `https://picsum.photos/seed/${keywords.replace(/,/g, "-")}-${lock}/800/600`;
 
 const OWNER = { ownerEmail: "owner@test.com", ownerName: "Test Owner", ownerImage: "" };
 const TERMS = "Valid ID required. Equipment must be returned in the same condition. Late return fee applies.";
